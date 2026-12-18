@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowan Catalog Copy Engine</title>
+<meta name="description" content="A spec-grounded AI product-copy pipeline with automated fact-checking, audited against a live Shopify catalog.">
+<style>
+:root{--bg:#fcfbf9;--fg:#17181a;--mut:#6a6761;--line:#e0dbd3;--card:#fff;--ink:#1c4f7c;--ok:#1f6b4f;--warn:#a05a16;--bad:#9c2f2f}
+@media(prefers-color-scheme:dark){:root{--bg:#141618;--fg:#e9e7e3;--mut:#9a958d;--line:#2b2f33;--card:#1c1f22;--ink:#6fb3e8;--ok:#5fbf96;--warn:#d79a4e;--bad:#e07a7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.62 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:44px 24px 90px}
+h1,h2,h3{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:600;line-height:1.22;margin:0}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:1px 5px;border-radius:3px}
+.num{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hd{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
+.hd h1{font-size:36px;letter-spacing:-.018em}
+.hd .sub{color:var(--mut);margin-top:12px;font-size:15.5px;max-width:74ch}
+.tag{display:inline-block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:3px 8px;margin-bottom:15px}
+</style>
+<header class="hd">
+  <span class="tag">Work sample &middot; Sara Abia &middot; AI Marketing Engineer</span>
+  <h1>Rowan catalog copy engine</h1>
+  <p class="sub">A spec-grounded copy pipeline with an automated fact-check, built and run against Rowan Appliance's live Shopify catalog. All 47 products were pulled from the public catalog on 18 December 2026. Nothing below is illustrative: every number, defect and description is from the real listings.</p>
+</header>
+
+<style>
+.lede{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:5px;padding:22px 24px;margin-bottom:34px}
+.lede h2{font-size:18px;margin-bottom:12px}
+.lede p{margin:0 0 12px;font-size:15px}.lede p:last-child{margin-bottom:0}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.twin>div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.twin .t{font-weight:600;font-size:14px;margin-bottom:3px}
+.twin .p{font-size:13px;color:var(--bad);font-weight:600;margin-bottom:9px}
+.twin .c{font-size:13.5px;color:var(--mut);line-height:1.55}
+@media(max-width:640px){.twin{grid-template-columns:1fr}}
+</style>
+<section class="lede">
+  <h2>The clearest defect on the site today</h2>
+  <p>Two R.W.FLAME electric stove fireplaces, seventy dollars apart, ship byte-identical descriptions. The size is the only thing separating them, and the copy never mentions a size at all. It calls both of them compact.</p>
+  <div class="twin">
+    <div><div class="t">R.W.FLAME 16-inch Electric Stove Fireplace</div><div class="p">$149.99</div>
+      <div class="c">Inspired by Baroque architecture, it features a realistic 3D flame effect, compact portability, and efficient heating. The durable steel construction ensures lasting performance while adding warmth and elegance to any space.</div></div>
+    <div><div class="t">R.W.FLAME 24-inch Electric Stove Fireplace</div><div class="p">$219.99</div>
+      <div class="c">Inspired by Baroque architecture, it features a realistic 3D flame effect, compact portability, and efficient heating. The durable steel construction ensures lasting performance while adding warmth and elegance to any space.</div></div>
+  </div>
+  <p>A second pair, two ZAFRO air conditioners $190 apart, is 96% identical. A customer comparing the two pages has nothing to compare.</p>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:17px 19px}
+.k .lab{font-size:12px;color:var(--mut);margin-bottom:8px;line-height:1.35}
+.k .big{font-size:30px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;line-height:1}
+.k .sm{font-size:12px;color:var(--mut);margin-top:7px}
+h2.sec{font-size:21px;margin:38px 0 7px}
+p.dek{color:var(--mut);font-size:14.5px;margin:0 0 18px;max-width:74ch}
+</style>
+<h2 class="sec">What the audit found</h2>
+<p class="dek">45 sellable products, after excluding two warranty SKUs.</p>
+<section class="kpis">
+  <div class="k"><div class="lab">Products with no machine-readable spec in their copy</div><div class="big num" style="color:var(--bad)">8</div><div class="sm">Nothing to ground generated copy in</div></div>
+  <div class="k"><div class="lab">Title states a spec the description never repeats</div><div class="big num" style="color:var(--bad)">14</div><div class="sm">The figure the customer is choosing on</div></div>
+  <div class="k"><div class="lab">Near-duplicate description pairs</div><div class="big num" style="color:var(--bad)">2</div><div class="sm">At 90% similarity or above</div></div>
+  <div class="k"><div class="lab">Vendor strings for five brands</div><div class="big num" style="color:var(--warn)">7</div><div class="sm">ROWAN and Rowan Appliance are split</div></div>
+</section>
+
+<style>
+.bars{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:22px 24px;margin:18px 0 10px}
+.barrow{margin-bottom:18px}.barrow:last-child{margin-bottom:0}
+.barlab{font-size:13.5px;font-weight:600;margin-bottom:8px}
+.bar{display:flex;height:30px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.bar span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--mut);margin-top:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+</style>
+<h2 class="sec">The same checks, two inputs</h2>
+<p class="dek">Every sellable listing was run through the quality-control layer twice: once as the copy that is live today, once as the pipeline's output for the same product.</p>
+<section class="bars">
+  <div class="barrow"><div class="barlab">Copy live on the site now</div>
+    <div class="bar"><span style="flex:33;background:var(--ok)">33 pass</span><span style="flex:4;background:var(--warn)">4</span><span style="flex:8;background:var(--bad)">8 blocked</span></div></div>
+  <div class="barrow"><div class="barlab">Pipeline output, same 45 products</div>
+    <div class="bar"><span style="flex:45;background:var(--ok)">45 pass</span></div></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>Publishable</span><span><i style="background:var(--warn)"></i>Needs a human</span><span><i style="background:var(--bad)"></i>Blocked</span></div>
+</section>
+<p class="dek" style="margin-top:14px">The eight blocks on live copy are four duplicate-description findings and four claims that need a certificate behind them: <code>BPA-free</code> on two ZAFRO humidifiers, and <code>ETL</code> on an R.W.FLAME heater. Those may well be true. The point is that nothing in the record proves it, so a model should never be the thing that asserts them.</p>
+
+<style>
+.picker{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:20px 22px;margin:20px 0 0}
+.picker h3{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-family:inherit;font-weight:600;margin-bottom:13px}
+select{width:100%;padding:9px 11px;font:inherit;font-size:15px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+.sheet{margin-top:18px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:14px 16px;font:12.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;color:var(--mut)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.col{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:15px 16px}
+.col h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;font-family:inherit;font-weight:600}
+.copy{font-size:13.5px;line-height:1.6;margin-bottom:13px}
+.verdict{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.07em;padding:3px 9px;border-radius:3px;color:#fff;margin-bottom:9px}
+.f{font-size:12.5px;padding:7px 10px;border-radius:3px;margin-bottom:6px;border-left:3px solid}
+.f b{font-weight:600}
+</style>
+<h2 class="sec">Any product, both drafts, both verdicts</h2>
+<p class="dek">Pick a product. The spec sheet is what the model is allowed to use. Nothing outside it may appear in the copy.</p>
+<section class="picker">
+  <h3>Product</h3>
+  <select id="pick"></select>
+  <div class="sheet" id="sheet"></div>
+  <div class="cols">
+    <div class="col"><h4>Live on the site</h4><div id="liveOut"></div></div>
+    <div class="col"><h4>Pipeline output</h4><div id="genOut"></div></div>
+  </div>
+</section>
+
+<style>
+.checks{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:22px 24px;margin-top:20px}
+.checks table{width:100%;border-collapse:collapse;font-size:14px}
+.checks th,.checks td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.checks th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.checks tr:last-child td{border-bottom:none}
+.sev{font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;color:#fff;white-space:nowrap}
+</style>
+<h2 class="sec">What the layer checks</h2>
+<p class="dek">Grounding the prompt is the first defence. It is not enough on its own, because a prompt is a request and a check is not.</p>
+<section class="checks">
+<table>
+<thead><tr><th>Check</th><th>Severity</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td><code>unsupported_claim</code></td><td><span class="sev" style="background:var(--bad)">BLOCK</span></td><td>Every number and unit in the draft must trace back to a spec read out of the merchant's own record. A 2.5 cu ft fridge does not licence "nearly 3 cu ft". Rounding is not support.</td></tr>
+<tr><td><code>regulated_claim</code></td><td><span class="sev" style="background:var(--bad)">BLOCK</span></td><td>UL, ETL, Energy Star, FDA, CE, NSF, BPA-free. These come from a compliance record. A language model is not a certifying body.</td></tr>
+<tr><td><code>health_claim</code></td><td><span class="sev" style="background:var(--bad)">BLOCK</span></td><td>Kills 99.9% of bacteria, hypoallergenic, sterilises. Efficacy language on an appliance listing is a regulatory problem, not a style one.</td></tr>
+<tr><td><code>duplicate_copy</code></td><td><span class="sev" style="background:var(--bad)">BLOCK</span></td><td>90% or more similar to another product's live description. This is the defect already in the catalog.</td></tr>
+<tr><td><code>localization_drift</code></td><td><span class="sev" style="background:var(--bad)">BLOCK</span></td><td>Specs must survive translation untouched. Models quietly convert units and move decimal separators. 2.5 cu ft becoming 70 L is a wrong listing in that market.</td></tr>
+<tr><td><code>missing_differentiator</code></td><td><span class="sev" style="background:var(--warn)">REVIEW</span></td><td>The title states a size or capacity the copy never repeats. On a sized product line that figure is the entire purchase decision.</td></tr>
+<tr><td><code>absolute_claim</code></td><td><span class="sev" style="background:var(--warn)">REVIEW</span></td><td>Best, quietest, guaranteed, 100%. Unprovable, and usually the first thing legal cuts.</td></tr>
+<tr><td><code>too_short</code> / <code>too_long</code></td><td><span class="sev" style="background:var(--warn)">REVIEW</span></td><td>Outside the 180 to 900 character house range.</td></tr>
+</tbody>
+</table>
+</section>
+
+<style>
+.meth{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:22px 24px;margin-top:20px}
+.meth dl{margin:0;font-size:14.5px}
+.meth dt{font-weight:600;margin-top:14px}.meth dt:first-child{margin-top:0}
+.meth dd{margin:4px 0 0;color:var(--mut)}
+.meth .caveat{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+footer{margin-top:36px;font-size:13px;color:var(--mut);text-align:center}
+</style>
+<h2 class="sec">How it is built</h2>
+<section class="meth">
+<dl>
+  <dt>Ingest</dt><dd>Shopify <code>products.json</code> into normalized records. Specs are parsed from title, body and variants into typed fields, each carrying the exact substring it was read from. That provenance is what makes the fact-check possible.</dd>
+  <dt>Generate</dt><dd>A grounded prompt that passes the spec sheet and forbids any fact outside it, against any chat completions API. A deterministic reference generator runs the same path with no key and no network, so the pipeline and its tests work in CI.</dd>
+  <dt>Check</dt><dd>The eight checks above, returning pass, review or block with the offending substring attached. Blocks cannot be waved through in bulk.</dd>
+  <dt>Tests</dt><dd>21 unit tests, including the property that matters: the generator cannot invent a number, asserted across all 45 live products.</dd>
+</dl>
+<p class="caveat"><b>What this is not.</b> It is built on the public catalog only, so it has no access to real spec sheets, compliance records or PIM data, and the eight products with no readable spec can only be fixed from inside. The reference generator is a baseline, not the writer; a real deployment calls a model through the same grounded prompt and the same checks. The duplicate and certification findings are mechanical results, not legal advice: <code>BPA-free</code> and <code>ETL</code> may be entirely accurate, and the point is only that the record does not show it.</p>
+</section>
+
+<footer>Built by Sara Abia from Rowan's public catalog, 18 December 2026 &middot; <a href="https://github.com/saraabia" style="color:var(--ink)">github.com/saraabia</a></footer>
+
+</div>
+
+<script type="application/json" id="data">{
+ "generated": "2026-12-18",
+ "totals": {
+  "pulled": 47,
+  "sellable": 45
+ },
+ "vendors": [
+  [
+   "Antarctic Star",
+   11
+  ],
+  [
+   "R.W.FLAME",
+   11
+  ],
+  [
+   "Electactic",
+   9
+  ],
+  [
+   "Kismile",
+   8
+  ],
+  [
+   "ZAFRO",
+   4
+  ],
+  [
+   "ROWAN",
+   2
+  ],
+  [
+   "Rowan Appliance",
+   2
+  ]
+ ],
+ "live": {
+  "counts": {
+   "PASS": 33,
+   "BLOCK": 8,
+   "REVIEW": 4
+  },
+  "reasons": [
+   [
+    "missing_differentiator",
+    4
+   ],
+   [
+    "duplicate_copy",
+    4
+   ],
+   [
+    "regulated_claim",
+    3
+   ],
+   [
+    "too_long",
+    2
+   ],
+   [
+    "health_claim",
+    1
+   ]
+  ]
+ },
+ "gen": {
+  "counts": {
+   "PASS": 45
+  },
+  "reasons": []
+ },
+ "dupes": [
+  {
+   "ratio": 1.0,
+   "a": {
+    "t": "R.W.FLAME 16-inch Electric Stove Fireplace",
+    "p": 149.99,
+    "body": "Inspired by Baroque architecture, it features a realistic 3D flame effect, compact portability, and efficient heating. The durable steel construction ensures lasting performance while adding warmth and elegance to any space."
+   },
+   "b": {
+    "t": "R.W.FLAME 24-inch Electric Stove Fireplace",
+    "p": 219.99,
+    "body": "Inspired by Baroque architecture, it features a realistic 3D flame effect, compact portability, and efficient heating. The durable steel construction ensures lasting performance while adding warmth and elegance to any space."
+   }
+  },
+  {
+   "ratio": 0.962,
+   "a": {
+    "t": "ZAFRO EliteCool Air Conditioner",
+    "p": 329.99,
+    "body": "This 12,000 - 14,000 BTU portable air conditioner delivers icy-cold air in just 30 seconds\u2014perfect for fast relief during heat waves. With whisper-quiet operation, smart WiFi control, and energy-efficient R32 refrigerant, it\u2019s ideal for bedrooms, home offices, and small apartments. Easy to install and maintain, it features self-evaporative drainage, a washable filter, and a compact design with 360\u00b0 wheels."
+   },
+   "b": {
+    "t": "ZAFRO Bamboo EliteCool Air Conditioner",
+    "p": 519.99,
+    "body": "This 14,000 - 16,000 BTU portable air conditioner delivers icy-cold air in just 30 seconds\u2014perfect for fast relief during heat waves. With quiet 42dB operation, smart WiFi control, and energy-efficient R32 refrigerant, it\u2019s ideal for bedrooms, home offices, and small apartments. Easy to install and maintain, it features self-evaporative drainage, a washable filter, and a compact design with 360\u00b0 wheels."
+   }
+  }
+ ],
+ "nospec": [
+  {
+   "t": "Kismile 20-Bar Espresso Machine with Built-In Grinder",
+   "v": "Kismile"
+  },
+  {
+   "t": "Kismile Touchscreen Espresso Machine",
+   "v": "Kismile"
+  },
+  {
+   "t": "Antarctic Star Portable Ice Maker",
+   "v": "Antarctic Star"
+  },
+  {
+   "t": "Kismile Commercial Espresso Machine",
+   "v": "Kismile"
+  },
+  {
+   "t": "R.W.FLAME Oil-filled Electric Radiator Heater",
+   "v": "R.W.FLAME"
+  },
+  {
+   "t": "Kismile Mini Espresso Machine",
+   "v": "Kismile"
+  },
+  {
+   "t": "R.W.FLAME Tabletop Grill",
+   "v": "R.W.FLAME"
+  },
+  {
+   "t": "R.W.FLAME French Door Electric Stove Fireplace",
+   "v": "R.W.FLAME"
+  }
+ ],
+ "undiff": [
+  {
+   "t": "ZAFRO 3L Top Fill Humidifier",
+   "spec": "3 L"
+  },
+  {
+   "t": "ZAFRO 4L Top Fill Humidifier",
+   "spec": "4 L"
+  },
+  {
+   "t": "Electactic 1.7 Cu. Ft. Beverage Refrigerator Cooler",
+   "spec": "1.7 cu ft"
+  },
+  {
+   "t": "Antarctic Star 2.5 Cu.Ft Mini Fridge with Freezer",
+   "spec": "2.5 cu ft"
+  },
+  {
+   "t": "Antarctic Star 12V Car Refrigerator",
+   "spec": "12 V"
+  },
+  {
+   "t": "Antarctic Star 44 lb/day Countertop Nugget Ice Maker",
+   "spec": "44 lb"
+  },
+  {
+   "t": "Antarctic Star 33 lb/day Touch-Free Nugget Ice Maker",
+   "spec": "33 lb"
+  },
+  {
+   "t": "R.W.FLAME 36-inch Electric Fireplace with Mantel",
+   "spec": "36 inch"
+  },
+  {
+   "t": "Electactic Compact 10L Mini Fridge",
+   "spec": "10 L"
+  },
+  {
+   "t": "Electactic Compact 4L Mini Fridge with LED Mirror",
+   "spec": "4 L"
+  },
+  {
+   "t": "Electactic 3-in-1 Espresso Machine with Touch Control",
+   "spec": "3 inch"
+  },
+  {
+   "t": "Antarctic Star 28-Bottle Dual Zone Built-in Wine Center",
+   "spec": "28 bottle"
+  },
+  {
+   "t": "R.W.FLAME 16-inch Electric Stove Fireplace",
+   "spec": "16 inch"
+  },
+  {
+   "t": "R.W.FLAME 24-inch Electric Stove Fireplace",
+   "spec": "24 inch"
+  }
+ ],
+ "flagged": [
+  {
+   "t": "ZAFRO 3L Top Fill Humidifier",
+   "v": "ZAFRO",
+   "check": "regulated_claim",
+   "ev": "BPA-free",
+   "body": "Say goodbye to dry air and restless nights with the ZAFRO 3L Quiet Cool Mist Humidifier, designed for bedrooms, nurseries, baby rooms, and large spaces. This ultrasonic humidifier helps you breathe easier and sleep more "
+  },
+  {
+   "t": "ZAFRO 4L Top Fill Humidifier",
+   "v": "ZAFRO",
+   "check": "regulated_claim",
+   "ev": "BPA-free",
+   "body": "Create a healthier, more comfortable home with this 4L large-capacity humidifier, designed for bedrooms, nurseries, living rooms, offices, and plant areas. It delivers steady moisture to help relieve dry air, support eas"
+  },
+  {
+   "t": "R.W.FLAME Oil-filled Electric Radiator Heater",
+   "v": "R.W.FLAME",
+   "check": "regulated_claim",
+   "ev": "ETL",
+   "body": "This compact portable oil-filled radiator heater delivers efficient, quiet warmth with three adjustable heat settings. Designed to heat spaces up to 120 sq. ft., it\u2019s perfect for bedrooms, offices, or small living areas."
+  },
+  {
+   "t": "Electactic Compact 10L Mini Fridge",
+   "v": "Electactic",
+   "check": "health_claim",
+   "ev": "cure",
+   "body": "This 10L Mini Fridge is a compact, portable cooler perfect for storing food, drinks, skincare, or medication. It features dual power options for home or car use, a secure locking handle, and eco-friendly, freon-free cool"
+  }
+ ],
+ "examples": [
+  {
+   "t": "ZAFRO 3L Top Fill Humidifier",
+   "v": "ZAFRO",
+   "ptype": "Humidifier",
+   "specs": [
+    {
+     "n": "capacity_l",
+     "v": 3.0,
+     "u": "L",
+     "src": "title",
+     "ev": "3L"
+    },
+    {
+     "n": "noise_db",
+     "v": 22.0,
+     "u": "dB",
+     "src": "body",
+     "ev": "22dB"
+    }
+   ],
+   "live": "Say goodbye to dry air and restless nights with the ZAFRO 3L Quiet Cool Mist Humidifier, designed for bedrooms, nurseries, baby rooms, and large spaces. This ultrasonic humidifier helps you breathe easier and sleep more comfortably by adding steady cool mist to the air. Smart humidity control automatically maintains the ideal moisture level, while the 3L top-fill tank provides up to 30 hours of runtime with fewer refills. With ultra-quiet 22dB sleep mode, adjustable mist levels, powerful mist output up to 250ml/h, and a 360\u00b0 nozzle, it delivers comfort exactly where you need it. You can also add 2 to 3 drops of essential oil for a fresh, relaxing scent, while the 7-color night light creates a calm and cozy atmosphere. Easy to clean, BPA-free, and built with auto shut-off when water runs low, this humidifier is a safe and reliable choice for everyday use.",
+   "gen": "Puts moisture back into dry air. It offers 3 L of capacity and 22 dB. Part of the ZAFRO range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "BLOCK",
+    "findings": [
+     {
+      "check": "regulated_claim",
+      "sev": "BLOCK",
+      "detail": "Certification claim needs a certificate on file, not model output.",
+      "ev": "BPA-free"
+     }
+    ]
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "ZAFRO 4L Top Fill Humidifier",
+   "v": "ZAFRO",
+   "ptype": "Humidifier",
+   "specs": [
+    {
+     "n": "capacity_l",
+     "v": 4.0,
+     "u": "L",
+     "src": "title",
+     "ev": "4L"
+    },
+    {
+     "n": "noise_db",
+     "v": 22.0,
+     "u": "dB",
+     "src": "body",
+     "ev": "22dB"
+    }
+   ],
+   "live": "Create a healthier, more comfortable home with this 4L large-capacity humidifier, designed for bedrooms, nurseries, living rooms, offices, and plant areas. It delivers steady moisture to help relieve dry air, support easier breathing, and improve sleep comfort. The smart humidity control monitors your room in real time and helps maintain your ideal moisture level, while the clear display lets you check conditions at a glance. With up to 40 hours of runtime, whisper-quiet 22dB sleep mode, 3 mist levels, a 360\u00b0 nozzle, easy top-fill design, simple cleaning, 7-color night light, auto shut-off, and BPA-free certified materials, it is a safe and reliable choice for everyday use.",
+   "gen": "Puts moisture back into dry air. It offers 4 L of capacity and 22 dB. Part of the ZAFRO range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "BLOCK",
+    "findings": [
+     {
+      "check": "regulated_claim",
+      "sev": "BLOCK",
+      "detail": "Certification claim needs a certificate on file, not model output.",
+      "ev": "BPA-free"
+     }
+    ]
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Kismile Smokeless Indoor Grill",
+   "v": "Kismile",
+   "ptype": "grill",
+   "specs": [
+    {
+     "n": "power_w",
+     "v": 1500.0,
+     "u": "W",
+     "src": "body",
+     "ev": "1500W"
+    },
+    {
+     "n": "size_inch",
+     "v": 8.0,
+     "u": "inch",
+     "src": "body",
+     "ev": "8\""
+    },
+    {
+     "n": "size_inch",
+     "v": 11.3,
+     "u": "inch",
+     "src": "body",
+     "ev": "11.3\""
+    },
+    {
+     "n": "size_inch",
+     "v": 19.6,
+     "u": "inch",
+     "src": "body",
+     "ev": "19.6\""
+    },
+    {
+     "n": "temp_f",
+     "v": 450.0,
+     "u": "F",
+     "src": "body",
+     "ev": "450\u00b0F"
+    }
+   ],
+   "live": "Enjoy BBQ at home without the smoke. This grill uses advanced airflow and a built-in fan to reduce up to 95% of smoke, odors, and splatter. Perfect for apartments, kitchens, and indoor gatherings. Fast Heating with Precise Control Powered by 1500W, the grill heats up quickly and evenly. Choose from 6 temperature levels (200\u2013450\u00b0F) to cook everything from pancakes to steak just the way you like. Juicy, Flavorful Results The tempered glass lid helps lock in heat and moisture for better flavor. The grill plate drains excess oil while creating classic grill marks, giving you that real BBQ taste indoors. Non-Stick & Easy to Clean The non-stick surface prevents food from sticking and makes cleanup simple. Removable, dishwasher-safe parts include: Compact but Spacious Sized at 19.6\" x 11.3\" x 8\", this grill is easy to store but large enough for family meals. Cook bacon, steak, veggies, skewers, and more\u2014all in one place. Perfect For Indoor BBQ, small spaces, family dinners, and quick everyday cooking.",
+   "gen": "Kismile built this for everyday use. It offers 1500 W, 8 inches across and 11.3 inches across. Part of the Kismile range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "REVIEW",
+    "findings": [
+     {
+      "check": "too_long",
+      "sev": "REVIEW",
+      "detail": "1009 characters; over the house limit.",
+      "ev": ""
+     }
+    ]
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Electactic 1.7 Cu. Ft. Beverage Refrigerator Cooler",
+   "v": "Electactic",
+   "ptype": "Mini Fridge",
+   "specs": [
+    {
+     "n": "capacity_cu_ft",
+     "v": 1.7,
+     "u": "cu ft",
+     "src": "title",
+     "ev": "1.7 Cu. Ft"
+    },
+    {
+     "n": "temp_f",
+     "v": 40.0,
+     "u": "F",
+     "src": "body",
+     "ev": "40\u00b0F"
+    },
+    {
+     "n": "temp_f",
+     "v": 61.0,
+     "u": "F",
+     "src": "body",
+     "ev": "61\u00b0F"
+    }
+   ],
+   "live": "Keep your drinks perfectly chilled anytime with the 68-Can Beverage Cooler \u2014 compact, stylish, and built for everyday convenience. Large Capacity, Compact Size Holds up to 68 cans in a space-saving 1.7 Cu. Ft. design. Perfect for your bedroom, office, dorm, or home bar. Adjustable Storage 2 removable shelves let you fit different can and bottle sizes with ease. Precise Temperature Control Set your ideal temperature from 40\u00b0F to 61\u00b0F using the digital display. Keeps drinks consistently cold. Double Glass Door Design Insulated tempered glass keeps cold air in while letting you see your drinks without opening the door. Quiet & Efficient Cooling Advanced compressor runs quietly, making it perfect for indoor spaces. Built-in LED Light Blue LED lighting makes it easy to grab a drink at night and adds a clean, modern look. Important For beverages only (not for fresh food storage). Perfect for: soda, beer, wine, and daily drink storage at home or work.",
+   "gen": "Small enough for a desk, a dorm or an office. It offers 1.7 cu ft of space, down to 40 F and down to 61 F. Part of the Electactic range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "REVIEW",
+    "findings": [
+     {
+      "check": "too_long",
+      "sev": "REVIEW",
+      "detail": "958 characters; over the house limit.",
+      "ev": ""
+     }
+    ]
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "ROWAN Nova Pure Espresso Machine",
+   "v": "ROWAN",
+   "ptype": "Espresso Machines",
+   "specs": [
+    {
+     "n": "power_w",
+     "v": 1500.0,
+     "u": "W",
+     "src": "body",
+     "ev": "1500W"
+    }
+   ],
+   "live": "The ROWAN Nova Pure is designed for effortless, caf\u00e9-quality espresso at home. A 1500W heating system with PID and NTC temperature control reaches brewing temperature in 20 seconds and holds it steady through the shot. An Italian ULKA pump delivers 9-bar extraction through a 58mm commercial-style stainless steel portafilter, with pre-infusion to wet the grounds before full pressure begins. A black-gold glass touchscreen puts the whole process behind a single press, while a separate hot water outlet and steam wand cover Americanos, steamed milk and tea. Crafted from 304 stainless steel with a 6K mirror-polished finish, Nova Pure blends modern design with caf\u00e9-inspired performance for everyday use.",
+   "gen": "Pulls espresso at home. It offers 1500 W. Part of the ROWAN range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "ROWAN Nova Reverie Espresso Machine",
+   "v": "ROWAN",
+   "ptype": "Espresso Machines",
+   "specs": [
+    {
+     "n": "power_w",
+     "v": 1500.0,
+     "u": "W",
+     "src": "body",
+     "ev": "1500W"
+    }
+   ],
+   "live": "The ROWAN Nova Reverie is designed for effortless, caf\u00e9-quality espresso at home. Combining a powerful 1500W instant heating system with integrated grinding and smart tamping, it streamlines the brewing process while maintaining professional standards. With a 20-second warm-up time, automatic pressure relief system, and intuitive glass touch screen interface, Nova Reverie delivers consistent extraction with minimal effort. Crafted from fingerprint-resistant 304 stainless steel and equipped with a 58mm professional portafilter, it blends modern design with barista-level performance for everyday use. Read Rowan\u2019s recap of the October 3 Nova Reverie creator event.",
+   "gen": "Pulls espresso at home. It offers 1500 W. Part of the ROWAN range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Kismile 8 Cup Drip Coffee Maker",
+   "v": "Kismile",
+   "ptype": "Coffee Makers",
+   "specs": [
+    {
+     "n": "temp_f",
+     "v": 205.0,
+     "u": "F",
+     "src": "body",
+     "ev": "205\u00b0F"
+    }
+   ],
+   "live": "This advanced drip coffee maker combines precision heating and smart brewing technology to deliver caf\u00e9-quality coffee at home. With instant 5-second heating and optimal extraction temperatures between 198\u00b0\u2013205\u00b0F, it meets Golden Cup standards for superior flavor. The 30-minute deep immersion cold brew function creates smooth, rich coffee, while DIY mode allows manual control for customized brewing. Designed for convenience, it features a removable water tank, magnetic drip-stop system, 40-minute keep warm function, and dishwasher-safe components for effortless cleaning.",
+   "gen": "Brews a cup without the wait. It offers down to 205 F. Part of the Kismile range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Electactic Chest Freezer",
+   "v": "Electactic",
+   "ptype": "Freezer",
+   "specs": [
+    {
+     "n": "capacity_cu_ft",
+     "v": 2.8,
+     "u": "cu ft",
+     "src": "body",
+     "ev": "2.8 cu. ft"
+    },
+    {
+     "n": "noise_db",
+     "v": 40.0,
+     "u": "dB",
+     "src": "body",
+     "ev": "40dB"
+    }
+   ],
+   "live": "Store more while saving space with the Electactic Compact Chest Freezer, designed for homes, apartments, dorms, offices, and small kitchens. Available in 1.8 and 2.8 cu. ft. sizes, it offers reliable extra freezer storage for meat, frozen meals, drinks, breast milk, meal prep, and everyday essentials without taking up too much room. The high-efficiency compressor provides fast cooling while helping save energy, and the 7-level adjustable temperature control lets you choose anything from light cooling to deep freeze with a simple dial. With quiet operation under 40dB, a top-open door with a balanced hinge, a removable storage basket, bottom drain, and adjustable feet, this freezer is easy to use, organize, clean, and maintain for daily convenience.",
+   "gen": "Extra frozen storage that fits where you have room. It offers 2.8 cu ft of space and 40 dB. Part of the Electactic range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Kismile 15-Bar Espresso Coffee Machine",
+   "v": "Kismile",
+   "ptype": "Espresso Machines",
+   "specs": [
+    {
+     "n": "capacity_l",
+     "v": 2.3,
+     "u": "L",
+     "src": "body",
+     "ev": "2.3L"
+    },
+    {
+     "n": "power_w",
+     "v": 1500.0,
+     "u": "W",
+     "src": "body",
+     "ev": "1500W"
+    }
+   ],
+   "live": "Bring the caf\u00e9 home with powerful, professional performance. This all-in-one espresso machine features a 15-bar pressure system and a 1500W motor to extract rich espresso with a thick layer of crema and full aroma. From whole beans to smooth shots, every cup tastes fresh and balanced. \u2022 15-Bar pressure pump for rich, flavorful espresso \u2022 Built-in grinder with 30 precise grind settings \u2022 Upgraded clog-resistant grinding system for smooth flow \u2022 Stainless steel steam wand for creamy milk foam and latte art \u2022 3 modes: Espresso, Dry, Sleep \u2022 2.3L removable water tank \u2022 58mm aluminum portafilter \u2022 77.8 oz large-capacity reservoir \u2022 Self-cleaning function in just minutes \u2022 Adjustable settings with clearly labeled controls",
+   "gen": "Pulls espresso at home. It offers 2.3 L of capacity and 1500 W. Part of the Kismile range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Antarctic Star 2.5 Cu.Ft Mini Fridge with Freezer",
+   "v": "Antarctic Star",
+   "ptype": "Refrigerators",
+   "specs": [
+    {
+     "n": "capacity_cu_ft",
+     "v": 2.5,
+     "u": "cu ft",
+     "src": "title",
+     "ev": "2.5 Cu.Ft"
+    },
+    {
+     "n": "size_inch",
+     "v": 2.0,
+     "u": "inch",
+     "src": "body",
+     "ev": "2-in"
+    }
+   ],
+   "live": "The Antarctic Star 2.5 Cu.Ft Mini Fridge with Freezer is a simple, all-in-one solution for keeping both fresh and frozen items within easy reach. Designed for small spaces but built with full cooling power, it is perfect for bedrooms, dorms, offices, or even RVs. With a smart 2-in-1 layout, quiet operation, and energy-saving performance, this fridge makes everyday storage easy, reliable, and convenient.",
+   "gen": "Keeps food cold without taking over the room. It offers 2.5 cu ft of space and 2 inches across. Part of the Antarctic Star range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Antarctic Star 12V Car Refrigerator",
+   "v": "Antarctic Star",
+   "ptype": "Mini Fridge",
+   "specs": [
+    {
+     "n": "voltage_v",
+     "v": 12.0,
+     "u": "V",
+     "src": "title",
+     "ev": "12V"
+    }
+   ],
+   "live": "Take cold storage anywhere with you. This 12V car refrigerator is built for life on the move, using fast compressor cooling to chill from room temperature to ice-cold in just minutes. Whether you are heading out for a quick drive, a weekend trip, or a long adventure, it keeps drinks cold and food fresh without the need for ice. With flexible size options, a dual fridge and freezer design, and the ability to plug into both your vehicle and home, it is made to fit any journey. Quiet, energy-efficient, and easy to transport, this fridge is a simple, reliable solution for everyday travel and outdoor use.",
+   "gen": "Small enough for a desk, a dorm or an office. It offers runs on 12 V. Part of the Antarctic Star range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  },
+  {
+   "t": "Antarctic Star Retro Mini Fridge with Cooling & Warming Modes",
+   "v": "Antarctic Star",
+   "ptype": "Mini Fridge",
+   "specs": [
+    {
+     "n": "temp_f",
+     "v": 32.0,
+     "u": "F",
+     "src": "body",
+     "ev": "32\u00b0F"
+    },
+    {
+     "n": "temp_f",
+     "v": 149.0,
+     "u": "F",
+     "src": "body",
+     "ev": "149\u00b0F"
+    }
+   ],
+   "live": "Cool it, warm it, and enjoy the retro vibes with the Retro Mini Fridge. This compact and stylish fridge is designed for everyday use, featuring dual-temperature control that lets you easily switch between cooling drinks and skincare (up to 32\u00b0F below ambient) or warming items like milk and masks (131\u2013149\u00b0F). Its quiet, energy-efficient thermoelectric system runs without a compressor, making it perfect for bedrooms, offices, dorms, or even travel. With a 4-liter capacity, durable build, and both AC and DC power options, it\u2019s a convenient and portable solution for keeping your essentials just the way you like them.",
+   "gen": "Small enough for a desk, a dorm or an office. It offers down to 32 F and down to 149 F. Part of the Antarctic Star range from Rowan Appliance. Wipe the exterior with a damp cloth to keep it looking new, and check the manual for clearance and placement before first use.",
+   "liveQC": {
+    "verdict": "PASS",
+    "findings": []
+   },
+   "genQC": {
+    "verdict": "PASS",
+    "findings": []
+   }
+  }
+ ]
+}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const COLOR = {PASS:'var(--ok)', REVIEW:'var(--warn)', BLOCK:'var(--bad)'};
+
+$('pick').innerHTML = D.examples.map((e,i)=>`<option value="${i}">${esc(e.v)} — ${esc(e.t)}</option>`).join('');
+
+function sheet(e){
+  const lines = [`Product: ${e.t}`, `Brand:   ${e.v}`, `Type:    ${e.ptype || 'unspecified'}`];
+  if (e.specs.length){
+    lines.push('Verified specs (the only numbers the model may use):');
+    e.specs.forEach(s => lines.push(`  - ${s.n}: ${s.v} ${s.u}   [from ${s.src}: "${s.ev}"]`));
+  } else {
+    lines.push('Verified specs: NONE on file. The model may write no numbers at all.');
+  }
+  return lines.join('\n');
+}
+
+function panel(copy, qc){
+  if (!qc) return '<div class="copy">No copy on file.</div>';
+  const fs = qc.findings.map(f =>
+    `<div class="f" style="border-color:${COLOR[f.sev]};background:color-mix(in srgb,${COLOR[f.sev]} 9%,transparent)">
+       <b>${esc(f.check)}</b> — ${esc(f.detail)}${f.ev ? ` <code>${esc(f.ev)}</code>` : ''}</div>`).join('');
+  return `<div class="verdict" style="background:${COLOR[qc.verdict]}">${qc.verdict}</div>
+          <div class="copy">${esc(copy)}</div>${fs || '<div class="f" style="border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)">No findings.</div>'}`;
+}
+
+function render(){
+  const e = D.examples[+$('pick').value];
+  $('sheet').textContent = sheet(e);
+  $('liveOut').innerHTML = panel(e.live, e.liveQC);
+  $('genOut').innerHTML = panel(e.gen, e.genQC);
+}
+$('pick').addEventListener('change', render);
+render();
+
+</script>
+</body>
+</html>
